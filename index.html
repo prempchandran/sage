@@ -1414,8 +1414,24 @@ try{ST.sid=sessionStorage.getItem("sage-sid")||"";if(!ST.sid){ST.sid=Math.random
 function statsOn(){let v=null;try{v=localStorage.getItem("sage-stats")}catch{}if(v)return v==="on";return !(navigator.doNotTrack==="1"||window.doNotTrack==="1")}
 function statsUrl(){return IN_CLAUDE?"":((window.SAGE_CONFIG||{}).feedbackUrl||"").trim()}
 function deviceType(){const w=Math.min(screen.width||innerWidth,innerWidth);const touch=matchMedia("(pointer:coarse)").matches;return w<600?"phone":(touch&&w<1100?"tablet":"desktop")}
+/* GoatCounter: a free, cookie-free visitor counter (goatcounter.com). Loads only when stats are on,
+   outside the Claude preview, and when config.js has a goatcounterCode. */
+function gcCode(){return IN_CLAUDE?"":((window.SAGE_CONFIG||{}).goatcounterCode||"").trim().toLowerCase().replace(/[^a-z0-9-]/g,"")}
+function gcLoad(){
+  const c=gcCode(); if(!c||!statsOn()||document.getElementById("gc-js"))return;
+  const s=document.createElement("script"); s.id="gc-js"; s.async=true; s.src="https://gc.zgo.at/count.js";
+  s.dataset.goatcounter="https://"+c+".goatcounter.com/count";
+  s.dataset.goatcounterSettings=JSON.stringify({allow_local:false});
+  document.head.appendChild(s);
+}
+function gcEvent(event,o){
+  if(!gcCode()||!statsOn()||event==="visit")return;
+  const name=(event==="step"?["step",o.step]:[event,o.detail||""]).filter(Boolean).join(" ").toLowerCase().replace(/[^a-z0-9 &-]/g,"").replace(/\s+/g,"-");
+  try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:name,title:name,event:true})}catch{}
+}
 function track(event,o={}){
   if(DM&&DM.on&&event!=="demo_start"&&event!=="demo_done")return;
+  if(statsOn())gcEvent(event,o);
   if(!statsOn()||!statsUrl())return;
   ST.q.push({event,step:o.step||"",subject:S.subject==="DT"?"D&T":S.subject,level:"Sec "+S.level,needs:S.needs.size?needsLine():"",detail:o.detail||""});
   clearTimeout(ST.timer); ST.timer=setTimeout(statsFlush,4000);
@@ -1474,7 +1490,7 @@ document.addEventListener("click",e=>{
   if(t){D.theme=t.dataset.themeSet;applyDisplay();renderTop();$(`[data-theme-set="${D.theme}"]`)?.focus();return}
   if(f){D.fs=f.dataset.fsSet;applyDisplay();renderTop();$(`[data-fs-set="${D.fs}"]`)?.focus();return}
   const sw=e.target.closest("[data-stats-set]");
-  if(sw){try{localStorage.setItem("sage-stats",sw.dataset.statsSet)}catch{}if(sw.dataset.statsSet==="off")ST.q=[];renderTop();$(`[data-stats-set="${sw.dataset.statsSet}"]`)?.focus();return}
+  if(sw){try{localStorage.setItem("sage-stats",sw.dataset.statsSet)}catch{}if(sw.dataset.statsSet==="off")ST.q=[];else gcLoad();renderTop();$(`[data-stats-set="${sw.dataset.statsSet}"]`)?.focus();return}
   const h=e.target.closest("[data-hdr-set]");
   if(h){D.hdr=h.dataset.hdrSet;applyDisplay();renderTop();$(`[data-hdr-set="${D.hdr}"]`)?.focus();return}
   if(D.open&&!e.target.closest("#dpanel")){D.open=false;renderTop()}
@@ -1528,7 +1544,7 @@ document.addEventListener("keydown",e=>{
 /* ---------------- Boot ---------------- */
 {const h=heuristicExtract();S.extract=h.out;S.inferred=h.inferred;S.extractedBy="Read by SAGE's built-in reader."}
 render();
-track("visit");
+track("visit");gcLoad();
 {let seen=false;try{seen=localStorage.getItem("sage-wt")==="1"}catch{}if(!seen)wtOpen()}
 if(window.claude&&claude.use)claude.use("downloads").then(d=>{if(d)downloads=d}).catch(()=>{});
 downloads={save:async({filename,data})=>{const blob=data instanceof Blob?data:new Blob([data]);const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);return {status:"saved"}}};
