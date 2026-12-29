@@ -24,6 +24,7 @@ There is a 9-card walkthrough ("How it works") and a live demo that runs a real 
 - Lesson files are read on the device and never uploaded.
 - No student names, diagnoses or personal details are entered or stored.
 - The optional feedback form sends only the teacher's ratings and comments (plus the subject, level and needs chosen) to the SAGE team's Google Sheet.
+- Anonymous usage stats (pages reached, files downloaded, subject, level, needs, device type) go to the same Sheet's Usage tab. No names, emails, IP addresses or lesson text are sent. Teachers can turn this off under Display, and it is off by default when the browser asks sites not to track.
 
 ## Files
 | Path | Purpose |
