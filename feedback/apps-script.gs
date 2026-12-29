@@ -27,7 +27,7 @@ function doPost(e) {
     if (data.type === "events") {
       saveEvents(data);
     } else {
-      const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+      const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets().filter(x => ["Usage","Dashboard"].indexOf(x.getName()) < 0)[0];
       sheet.appendRow([new Date()].concat(COLUMNS.map(k => clean(data[k]))));
     }
     return ContentService.createTextOutput("ok");
