@@ -1426,7 +1426,7 @@ function gcLoad(){
 }
 function gcEvent(event,o){
   if(!gcCode()||!statsOn()||event==="visit")return;
-  const name=(event==="step"?["step",o.step]:[event,o.detail||""]).filter(Boolean).join(" ").toLowerCase().replace(/[^a-z0-9 &-]/g,"").replace(/\s+/g,"-");
+  const name=(event==="step"?["step",o.step]:[event,o.detail||""]).filter(Boolean).join(" ").toLowerCase().replace(/_/g,"-").replace(/&/g,"and").replace(/[^a-z0-9 -]/g,"").replace(/\s+/g,"-");
   try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:name,title:name,event:true})}catch{}
 }
 function track(event,o={}){
